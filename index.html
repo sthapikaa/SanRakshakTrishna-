@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toilet Bank Management Solution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f6fa;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 25px 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .user-icon {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .zone-selector {
+            position: relative;
+        }
+
+        .zone-dropdown {
+            padding: 12px 40px 12px 16px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            min-width: 140px;
+        }
+
+        .zone-dropdown:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .toilet-blocks-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .block-btn {
+            padding: 15px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .block-btn:hover {
+            border-color: #3498db;
+            background: #f0f8ff;
+        }
+
+        .block-btn.selected {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .block-btn.alert {
+            background: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+            animation: pulse 2s infinite;
+        }
+
+        .block-btn.selected.alert {
+            background: #c0392b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .alert-card {
+            background: white;
+            border: 2px solid #e74c3c;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .alert-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+        }
+
+        .gauge {
+            width: 150px;
+            height: 75px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-bg {
+            width: 150px;
+            height: 150px;
+            border: 15px solid #e9ecef;
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            border-bottom-color: transparent;
+            transform: rotate(-45deg);
+        }
+
+        .gauge-fill {
+            width: 150px;
+            height: 150px;
+            border: 15px solid transparent;
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            border-right-color: #e74c3c;
+            border-top-color: #f39c12;
+            border-left-color: #27ae60;
+            transform: rotate(-45deg);
+        }
+
+        .gauge-percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .send-alert-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .send-alert-btn:hover {
+            background: #2980b9;
+        }
+
+        .bottom-section {
+            background: #f8f9fa;
+            padding: 25px 30px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .zone-info {
+            text-align: left;
+        }
+
+        .zone-label {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .zone-block {
+            font-size: 16px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .status-info {
+            text-align: center;
+        }
+
+        .status-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .status-text {
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .action-section {
+            text-align: right;
+        }
+
+        .action-label {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .action-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #2980b9;
+        }
+
+        .action-btn.taken {
+            background: #27ae60;
+        }
+
+        .zone-info-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .blocks-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .bottom-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>SanRakshak – “protector of sanitation”</h1>
+            <p>SOAK PIT LEVEL MONITORING</p>
+            <div class="user-icon">👤</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Section -->
+            <div class="left-section">
+                <!-- Zone Selector -->
+                <div class="zone-selector">
+                    <select class="zone-dropdown" id="zoneSelector">
+                        <option value="1">Zone 1</option>
+                        <option value="2">Zone 2</option>
+                        <option value="3">Zone 3</option>
+                        <option value="4">Zone 4</option>
+                    </select>
+                </div>
+
+                <!-- Toilet Blocks -->
+                <div class="toilet-blocks-section">
+                    <h2 class="section-title">TOILET BLOCKS</h2>
+                    <div class="blocks-grid" id="blocksGrid">
+                        <!-- Blocks will be generated by JavaScript -->
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="stats-row">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalToilets">1,000</div>
+                            <div class="stat-label">Total Toilets</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalBlocks">100</div>
+                            <div class="stat-label">Total Blocks</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Section -->
+            <div class="right-section">
+                <!-- Alert Card -->
+                <div class="alert-card">
+                    <div class="alert-title">ALERT: BLOCK <span id="alertBlock">5</span></div>
+                    
+                    <!-- Gauge -->
+                    <div class="gauge-container">
+                        <div class="gauge">
+                            <div class="gauge-bg"></div>
+                            <div class="gauge-fill" id="gaugeFill"></div>
+                        </div>
+                        <div class="gauge-percentage" id="gaugePercentage">90%</div>
+                    </div>
+                    
+                    <button class="send-alert-btn" id="sendAlertBtn">SEND ALERT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section -->
+        <div class="bottom-section">
+            <div class="bottom-grid">
+                <!-- Zone Info -->
+                <div class="zone-info">
+                    <div class="zone-label">ZONE-WISE BLOCKS</div>
+                    <div class="zone-block">Zone <span id="currentZone">1</span> &nbsp;&nbsp; BLOCK <span id="selectedBlock">5</span></div>
+                    <div class="zone-info-text" id="alertBlocksInfo">Alert Blocks: 5, 8, 11</div>
+                </div>
+
+                <!-- Status Info -->
+                <div class="status-info">
+                    <div class="status-btn" id="statusBtn">ACTIVE</div>
+                    <div class="status-text">Pits reaching <span id="statusPercentage">90%</span> capacity</div>
+                </div>
+
+                <!-- Action -->
+                <div class="action-section">
+                    <div class="action-label">ACTION</div>
+                    <button class="action-btn" id="actionBtn"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentZone = 1;
+        let selectedBlock = 5;
+        let alertLevel = 90;
+        let actionTaken = false;
+
+        // Zone-specific data: which blocks have alerts in each zone
+        const zoneAlerts = {
+            1: [5, 8, 11], // Zone 1 has alerts in blocks 5, 8, 11
+            2: [3, 7, 12], // Zone 2 has alerts in blocks 3, 7, 12
+            3: [2, 6, 9],  // Zone 3 has alerts in blocks 2, 6, 9
+            4: [1, 4, 10]  // Zone 4 has alerts in blocks 1, 4, 10
+        };
+
+        // Zone-specific capacity levels for each block
+        const zoneCapacityData = {
+            1: [45, 67, 23, 89, 90, 34, 78, 92, 56, 88, 71, 85],
+            2: [78, 45, 89, 67, 23, 56, 91, 34, 78, 45, 67, 88],
+            3: [34, 87, 56, 78, 45, 93, 67, 23, 85, 56, 78, 45],
+            4: [92, 45, 67, 89, 34, 78, 56, 23, 67, 88, 45, 78]
+        };
+
+        // Initialize the dashboard
+        function initializeDashboard() {
+            generateBlocks();
+            updateAlert();
+            updateAlertBlocksDisplay();
+            setupEventListeners();
+        }
+
+        // Generate toilet blocks
+        function generateBlocks() {
+            const blocksGrid = document.getElementById('blocksGrid');
+            blocksGrid.innerHTML = '';
+
+            const alertBlocks = zoneAlerts[currentZone];
+            const capacityData = zoneCapacityData[currentZone];
+
+            for (let i = 1; i <= 12; i++) {
+                const blockBtn = document.createElement('button');
+                blockBtn.className = 'block-btn';
+                blockBtn.textContent = `BLOCK ${i}`;
+                blockBtn.dataset.block = i;
+                
+                // Add alert class if this block has an alert in current zone
+                if (alertBlocks.includes(i)) {
+                    blockBtn.classList.add('alert');
+                }
+                
+                // Set the first alert block as selected by default when switching zones
+                if (i === selectedBlock) {
+                    blockBtn.classList.add('selected');
+                }
+                
+                blockBtn.addEventListener('click', () => selectBlock(i));
+                blocksGrid.appendChild(blockBtn);
+            }
+        }
+
+        // Select a block
+        function selectBlock(blockNumber) {
+            // Remove previous selection
+            document.querySelectorAll('.block-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+
+            // Add selection to clicked block
+            const selectedBtn = document.querySelector(`[data-block="${blockNumber}"]`);
+            selectedBtn.classList.add('selected');
+
+            selectedBlock = blockNumber;
+            updateSelectedBlockDisplay();
+            
+            // Get capacity level for selected block in current zone
+            const capacityData = zoneCapacityData[currentZone];
+            alertLevel = capacityData[blockNumber - 1];
+            updateAlert();
+        }
+
+        // Update alert display
+        function updateAlert() {
+            document.getElementById('alertBlock').textContent = selectedBlock;
+            document.getElementById('gaugePercentage').textContent = `${alertLevel}%`;
+            document.getElementById('statusPercentage').textContent = `${alertLevel}%`;
+            
+            // Update gauge fill based on percentage
+            updateGauge(alertLevel);
+            
+            // Update status button color based on alert level
+            const statusBtn = document.getElementById('statusBtn');
+            if (alertLevel >= 90) {
+                statusBtn.style.background = '#e74c3c';
+                statusBtn.textContent = 'CRITICAL';
+				 actionBtn.textContent = 'TAKE ACTION';
+                actionBtn.classList.remove('taken');
+            } else if (alertLevel >= 75) {
+                statusBtn.style.background = '#f39c12';
+                statusBtn.textContent = 'WARNING';
+				actionBtn.textContent = 'BE ALERT';
+                actionBtn.classList.remove('taken');
+            } else {
+                statusBtn.style.background = '#27ae60';
+                statusBtn.textContent = 'NORMAL';
+				actionBtn.textContent = 'NO ACTION REQUIRED';
+                actionBtn.classList.remove('taken');
+            }
+        }
+
+        // Update gauge visualization
+        function updateGauge(percentage) {
+            const gaugeFill = document.getElementById('gaugeFill');
+            const rotation = -45 + (percentage / 100) * 180;
+            gaugeFill.style.transform = `rotate(${rotation}deg)`;
+        }
+
+        // Update selected block display
+        function updateSelectedBlockDisplay() {
+            document.getElementById('selectedBlock').textContent = selectedBlock;
+        }
+
+        // Update alert blocks display
+        function updateAlertBlocksDisplay() {
+            const alertBlocks = zoneAlerts[currentZone];
+            document.getElementById('alertBlocksInfo').textContent = `Alert Blocks: ${alertBlocks.join(', ')}`;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Zone selector
+            document.getElementById('zoneSelector').addEventListener('change', (e) => {
+                currentZone = parseInt(e.target.value);
+                document.getElementById('currentZone').textContent = currentZone;
+                
+                // Reset action taken status when changing zones
+                actionTaken = false;
+                const actionBtn = document.getElementById('actionBtn');
+				if (alertLevel >= 90) {
+               		
+                actionBtn.textContent = 'TAKE ACTION';
+                actionBtn.classList.remove('taken');
+				}else if (alertLevel >= 75) {
+				actionBtn.textContent = 'BE ALERT';
+                actionBtn.classList.remove('taken');
+				}else {
+				actionBtn.textContent = 'NO ACTION REQUIRED';
+                actionBtn.classList.remove('taken');
+				}
+				
+                
+                // Select the first alert block in the new zone
+                const alertBlocks = zoneAlerts[currentZone];
+                selectedBlock = alertBlocks[0];
+                
+                // Update alert blocks display
+                updateAlertBlocksDisplay();
+                
+                // Regenerate blocks for new zone
+                generateBlocks();
+                
+                // Update alert display for the newly selected block
+                const capacityData = zoneCapacityData[currentZone];
+                alertLevel = capacityData[selectedBlock - 1];
+                updateAlert();
+                updateSelectedBlockDisplay();
+                
+                // Show zone change notification
+                showZoneChangeNotification(currentZone, alertBlocks);
+            });
+
+            // Send alert button
+            document.getElementById('sendAlertBtn').addEventListener('click', () => {
+                const alertBlocks = zoneAlerts[currentZone];
+                alert(`Alert sent for Block ${selectedBlock} in Zone ${currentZone}!\nCapacity: ${alertLevel}%\nAll Alert Blocks in this zone: ${alertBlocks.join(', ')}`);
+            });
+
+            // Action button
+            document.getElementById('actionBtn').addEventListener('click', () => {
+                const actionBtn = document.getElementById('actionBtn');
+                if (!actionTaken) {
+				
+                    actionBtn.textContent = 'ACTION COMPLETED';
+                    actionBtn.classList.add('taken');
+                    actionTaken = true;
+                    
+                    // Simulate capacity reduction after action
+                    setTimeout(() => {
+                        alertLevel = Math.max(20, alertLevel - 30);
+                        // Update the capacity data
+                        const capacityData = zoneCapacityData[currentZone];
+                        capacityData[selectedBlock - 1] = alertLevel;
+                        updateAlert();
+                    }, 1000);
+                } else {
+                    actionBtn.textContent = 'ACTION TAKEN';
+                    actionBtn.classList.remove('taken');
+                    actionTaken = false;
+                }
+            });
+        }
+
+        // Show zone change notification
+        function showZoneChangeNotification(zone, alertBlocks) {
+            // Create a temporary notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #3498db;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                font-weight: 600;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.innerHTML = `
+                <div>Switched to Zone ${zone}</div>
+                <div style="font-size: 12px; margin-top: 5px; opacity: 0.9;">
+                    Alert Blocks: ${alertBlocks.join(', ')}
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS animations for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Simulate real-time updates
+        function simulateRealTimeUpdates() {
+            setInterval(() => {
+                // Randomly update capacity for alert blocks in current zone
+                if (Math.random() < 0.2 && !actionTaken) {
+                    const alertBlocks = zoneAlerts[currentZone];
+                    const randomAlertBlock = alertBlocks[Math.floor(Math.random() * alertBlocks.length)];
+                    const capacityData = zoneCapacityData[currentZone];
+                    
+                    // Increase capacity slightly for demonstration
+                    const currentCapacity = capacityData[randomAlertBlock - 1];
+                    const newCapacity = Math.min(100, currentCapacity + Math.floor(Math.random() * 3));
+                    capacityData[randomAlertBlock - 1] = newCapacity;
+                    
+                    // Update display if this is the selected block
+                    if (randomAlertBlock === selectedBlock) {
+                        alertLevel = newCapacity;
+                        updateAlert();
+                    }
+                    
+                    // Add visual notification for capacity changes
+                    const blockBtn = document.querySelector(`[data-block="${randomAlertBlock}"]`);
+                    if (blockBtn && newCapacity >= 85) {
+                        blockBtn.style.animation = 'pulse 1s ease-in-out 3';
+                    }
+                }
+            }, 8000); // Update every 8 seconds
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDashboard();
+            simulateRealTimeUpdates();
+        });
+    </script>
+</body>
+</html>
